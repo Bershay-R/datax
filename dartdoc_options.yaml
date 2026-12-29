@@ -1,0 +1,15 @@
+dartdoc:
+  categories:
+    guide:
+      markdown: doc/guide.md
+      displayName: Integration guide
+    comparison:
+      markdown: doc/research.md
+      displayName: Library comparison
+    testing:
+      markdown: doc/verification.md
+      displayName: Verification
+    demo:
+      markdown: example/README.md
+      displayName: Projects demo
+  categoryOrder: [guide, demo, comparison, testing]

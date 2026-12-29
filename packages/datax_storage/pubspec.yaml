@@ -1,0 +1,26 @@
+name: datax_storage
+description: Optional preferences, SQLite cache and secure credential adapters for DataX.
+version: 0.1.0
+repository: https://github.com/Bershay-R/datax/tree/main/packages/datax_storage
+issue_tracker: https://github.com/Bershay-R/datax/issues
+topics:
+  - caching
+  - sqflite
+  - shared-preferences
+  - secure-storage
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
+dependencies:
+  datax: ^0.1.0
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.3
+  sqflite: ^2.4.2
+  flutter_secure_storage: ^10.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  shared_preferences_platform_interface: ^2.4.1
+  sqflite_common_ffi: ^2.3.6
+  flutter_lints: ^6.0.0
