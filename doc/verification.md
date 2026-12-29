@@ -69,3 +69,11 @@ The source, device profiling entry point and comparison tests are available in t
 Regression cases cover a malformed 201 response after a write, foreign and local invalidation targets with identical keys, a decoder cast on an old disk row, mutable retry status sets, idle eviction and binary SQLite values. An incompatible snapshot is a cache miss. Keep changing the schema identifier when changing models.
 
 The idle cache now updates a byte counter on admission and removal. This avoids a scan of all idle entries on each release. A matching HTTP 304 reuses the original byte count, avoiding a UTF-8 conversion of the full response. Neither change removes initial JSON decoding costs. Large responses still need profiling in the target app.
+
+A new ARM64 profile build ran on the V2206 with the same simulated 2,000-row workload. Each implementation received 281,346 bytes in seven attempts. The temporary app restored the SQLite snapshot, preference and rotated credentials after a force-stop and was uninstalled. These are single-run measurements with different sample counts. They do not establish a speed ranking or a change from the earlier release.
+
+| Implementation | Frames | Build p95 | Raster p95 | Frames over stage budget |
+| --- | ---: | ---: | ---: | ---: |
+| Dio and ValueNotifier | 186 | 4.496 ms | 3.283 ms | 0 |
+| Cached Query | 190 | 4.264 ms | 3.103 ms | 0 |
+| DataX 0.1.2 | 185 | 4.988 ms | 2.966 ms | 0 |
