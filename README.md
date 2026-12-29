@@ -1,4 +1,4 @@
-# DataX
+![DataX — Reactive REST for Flutter with typed queries, shared GETs, caching, retries, resume refresh, reactive widgets, configurable token refresh, duplicate submission protection and optional offline reads](https://raw.githubusercontent.com/Bershay-R/datax/v0.1.1/doc/images/datax.png)
 
 Declare a typed REST read once. Use it for the list, its count and the refresh button. DataX owns the request while Flutter owns the widgets.
 
@@ -22,7 +22,7 @@ Licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-
 flutter pub add datax
 ```
 
-The screen below uses [Material UI](https://pub.dev/packages/material_ui). Add it directly to your app with `flutter pub add material_ui` if you use its widgets. The optional `datax_storage` companion supplies platform adapters. The core needs no database or code generation.
+The screen below uses [Material UI](https://pub.dev/packages/material_ui). Add it directly to your app with `flutter pub add material_ui` if you use its widgets. The optional `datax_storage` companion supplies platform adapters. Token refresh requires a configured session. The core needs no database or code generation.
 
 [Integration guide](https://github.com/Bershay-R/datax/blob/main/doc/guide.md) · [Example app](https://github.com/Bershay-R/datax/tree/main/example) · [Research](https://github.com/Bershay-R/datax/blob/main/doc/research.md) · [Verification](https://github.com/Bershay-R/datax/blob/main/doc/verification.md)
 
@@ -128,6 +128,10 @@ save.dispose();
 Offline snapshots are **off by default**. Install `datax_storage` for SQLite, SharedPreferencesAsync and secure credential adapters. The core includes memory implementations for testing. See the storage and sessions section of `doc/guide.md` before enabling disk access.
 
 ## Verification and scope
+
+![Android profile comparing Dio with ValueNotifier, Cached Query and DataX. All recorded build and raster stages stayed within 16.67 ms.](https://raw.githubusercontent.com/Bershay-R/datax/v0.1.1/doc/images/profile.png)
+
+[Read the measurements and test method](https://github.com/Bershay-R/datax/blob/v0.1.1/doc/verification.md). The benchmark used simulated responses on one phone.
 
 Run `flutter analyze`, `flutter test` and `dart doc --validate-links` at the package root. Run `flutter pub get`, `flutter analyze` and `flutter test` in `example`, `packages/datax_storage` and `benchmark` for their separate checks. The comparison fixture lives in the GitHub checkout.
 

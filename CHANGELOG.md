@@ -1,3 +1,7 @@
+# 0.1.1
+
+* Added a feature banner and Android profile results to the README. No runtime changes.
+
 # 0.1.0
 
 * Added lazy typed REST queries, a Flutter `DataView`, listenable selectors and a repository adapter.

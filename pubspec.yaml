@@ -1,6 +1,6 @@
 name: datax
 description: Typed Flutter REST queries with shared reads, automatic refresh, explicit offline caching and safe mutation results on top of Dio.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/Bershay-R/datax
 issue_tracker: https://github.com/Bershay-R/datax/issues
 topics:
