@@ -116,7 +116,7 @@ Keep `create` for the form's lifetime. A button can observe `create.value.busy` 
 | `missing`, `unauthorized`, `forbidden` | Show the appropriate missing-resource or access flow. |
 | `cancelled` | Avoid an error banner. Cancellation cannot guarantee the server discarded a write. |
 
-A successful write requires a final 2xx response and a valid decoder. A 202 is returned separately. A network failure or timeout during a write yields `unknownOutcome`. For an unexpected success body or a server error, investigate before repeating a non-idempotent operation. DataX never replays writes.
+A successful write result requires a final 2xx response and a valid decoder. From 0.1.2, a final 2xx other than 202 invalidates named queries even when decoding fails. Check the refreshed state before resubmitting. A 202 is returned separately. A network failure or timeout during a write yields `unknownOutcome`. For an unexpected success body or a server error, investigate before repeating a non-idempotent operation. DataX never replays writes.
 
 ```dart
 await api.patch('/projects/7', body: {'name': 'New name'},

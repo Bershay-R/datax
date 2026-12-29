@@ -1,6 +1,6 @@
 # Verification and comparisons
 
-The local environment was Flutter 3.50.4 stable and Dart 3.14.4 on Linux x64. The declared minimum versions are compatibility targets. They were not exercised separately.
+The local environment was Flutter 3.50.4 stable and Dart 3.14.4 on Linux x64. The original 0.1.0 device results below used this toolchain.
 
 ## Reproduce the checks
 
@@ -16,6 +16,10 @@ bash packages/datax_storage/tool/check_restart.sh
 (cd benchmark && flutter pub get && flutter analyze && flutter test)
 dart doc --validate-links
 dart pub publish --dry-run
+# Stage the companion outside the core package exclusion rules.
+stage=$(mktemp -d)
+git archive HEAD:packages/datax_storage | tar -x -C "$stage"
+(cd "$stage" && dart pub publish --dry-run)
 ```
 
 The core tests exercise two-view sharing, replacement and cancellation, application resume, reconnect hints, refresh failures, HTTP directives, deadlines, 401 races, typed decoding, command submission, preferences and 50 navigation cycles. The loopback test uses Dio against a real local HTTP server. It checks GET, JSON POST and refusal of a redirect. Mocked responses exercise other failure modes.
@@ -57,3 +61,11 @@ After a force-stop and relaunch, the app restored its boolean preference, displa
 Run a small developer trial with the same list, form and failure conditions. Vary which library is tried first. Record time to a correct screen, setup, incorrect retries and misunderstandings of old data. Repeat device checks across deployment targets and with an authorized test backend. No external developer usability trial or real account sign-in to an application backend was performed.
 
 The source, device profiling entry point and comparison tests are available in the [DataX repository](https://github.com/Bershay-R/datax). The verification commands use a publication dry run.
+
+## Patch verification for datax 0.1.2 and datax_storage 0.1.1
+
+[GitHub Actions](https://github.com/Bershay-R/datax/actions/runs/52437699279) passed on Flutter 3.44.0 and stable. The workflow tests core, the example, storage against the local core, and SQLite in two separate processes. On Flutter 3.50.4 the 37 core tests passed separately with Dio 5.9.0 and 5.12.0. The four storage tests also passed with hosted datax 0.1.0. The example passed four tests and a release web build. All three comparison tests passed.
+
+Regression cases cover a malformed 201 response after a write, foreign and local invalidation targets with identical keys, a decoder cast on an old disk row, mutable retry status sets, idle eviction and binary SQLite values. An incompatible snapshot is a cache miss. Keep changing the schema identifier when changing models.
+
+The idle cache now updates a byte counter on admission and removal. This avoids a scan of all idle entries on each release. A matching HTTP 304 reuses the original byte count, avoiding a UTF-8 conversion of the full response. Neither change removes initial JSON decoding costs. Large responses still need profiling in the target app.

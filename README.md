@@ -41,7 +41,7 @@ The demo needs no server, API key or code generation. Press **Refresh** twice to
 
 ## Use it in an existing app
 
-DataX requires Dart 3.12 or later in the 3.x series and Flutter 3.44 or later.
+DataX requires Dart 3.12 or later in the 3.x series and Flutter 3.44 or later. Version 0.1.2 supports Dio 5.x starting at 5.9.0.
 
 Here is a complete screen for a JSON array such as `[{"name":"Inbox"}]`. Supply your server origin. The decoder checks the JSON shape before the widget sees any data.
 
@@ -104,7 +104,7 @@ In a signed-in app, keep one client per session and pass it to screens. Only the
 | Resume or a supplied reconnect signal | Checks observed stale queries. |
 | Temporary GET failure | Allows one extra attempt within 15 seconds. Honors valid Retry-After delays. |
 | Refresh fails | Keeps permitted content for transient failures. Authorization denial removes it. |
-| Successful write | Invalidates the queries you name, cancels older reads and refreshes active views. |
+| Final 2xx write except 202, even if decoding fails | Invalidates the queries you name, cancels older reads and refreshes active views. |
 | Accepted or uncertain write | Returns `Pending` for 202 or an explicit failure on timeout. Leaves the draft with the app. |
 | Logout | Stops work immediately and attempts to clear the session's saved state. |
 
