@@ -128,13 +128,16 @@ final class DioTransport {
       throw Failure(switch (e.type) {
         DioExceptionType.connectionTimeout ||
         DioExceptionType.receiveTimeout ||
-        DioExceptionType.sendTimeout ||
-        DioExceptionType.transformTimeout => FailureKind.timeout,
+        DioExceptionType.sendTimeout => FailureKind.timeout,
         DioExceptionType.connectionError => FailureKind.network,
         DioExceptionType.badCertificate => FailureKind.tls,
         DioExceptionType.cancel => FailureKind.cancelled,
         DioExceptionType.badResponse => FailureKind.status,
-        DioExceptionType.unknown => FailureKind.unexpected,
+        // Older Dio 5 releases predate the transformTimeout enum member.
+        _ =>
+          e.type.name == 'transformTimeout'
+              ? FailureKind.timeout
+              : FailureKind.unexpected,
       }, status: e.response?.statusCode);
     } finally {
       detach();

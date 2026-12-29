@@ -23,3 +23,4 @@ GeneratedPluginRegistrant.java
 key.properties
 *.log
 pubspec_overrides.yaml
+/.github/

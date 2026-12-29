@@ -1,0 +1,41 @@
+name: Flutter compatibility
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter: ['3.44.0', stable]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch ${{ matrix.flutter }} https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Test core and example
+        run: |
+          flutter --version
+          flutter pub get
+          flutter analyze lib test
+          flutter test
+          cd example
+          flutter pub get
+          flutter test
+      - name: Test storage with this checkout
+        working-directory: packages/datax_storage
+        run: |
+          printf 'dependency_overrides:\n  datax:\n    path: ../..\n' > pubspec_overrides.yaml
+          flutter pub get
+          flutter analyze
+          flutter test
+          bash tool/check_restart.sh

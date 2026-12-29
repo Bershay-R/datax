@@ -77,6 +77,22 @@ void main() {
     },
   );
 
+  test("SQLite ignores a legacy binary snapshot", () async {
+    final dir = await Directory.systemTemp.createTemp();
+    addTearDown(() => dir.delete(recursive: true));
+    final path = "${dir.path}/legacy.db";
+    final store = await SqliteCacheStore.open(
+      path: path,
+      factory: databaseFactoryFfi,
+    );
+    addTearDown(store.close);
+    final db = await databaseFactoryFfi.openDatabase(path);
+    await db.execute("INSERT INTO snapshots VALUES ('public', 'a', X'0102')");
+    expect(await store.read("public", "a"), isNull);
+    await store.write("public", "a", "current");
+    expect(await store.read("public", "a"), "current");
+  });
+
   test('credentials rotate atomically in the plugin test backend', () async {
     FlutterSecureStorage.setMockInitialValues({});
     final store = SecureCredentialStore('test-session');

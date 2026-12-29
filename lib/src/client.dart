@@ -114,6 +114,7 @@ final class DataX {
   final Uri _origin;
   final _entries = <_Key, _Entry<Object>>{};
   final _idle = <_Key, _Entry<Object>>{};
+  int _idleBytes = 0;
   final _writes = <_Run>{};
   final _disk = _Serial();
   late final Transport _send;
@@ -247,7 +248,15 @@ final class DataX {
         'Disk caching requires a public client, store, schema and positive maxAge.',
       );
     }
-    final rules = policy ?? this.policy;
+    final supplied = policy ?? this.policy;
+    // Keep the policy consistent with its serialized key even if a caller
+    // later changes the source set.
+    final rules = RequestPolicy(
+      timeout: supplied.timeout,
+      retry: supplied.retry,
+      retryDelay: supplied.retryDelay,
+      retryStatuses: Set.unmodifiable(supplied.retryStatuses),
+    );
     final id = jsonEncode([
       1,
       scope,
@@ -282,13 +291,21 @@ final class DataX {
             etag: old?.etag,
           );
           if (response.status == 304 && old != null && old.etag != null) {
-            return _Snapshot<T>(old.data, old.body, clock.now(), cache, {
-              ...({...old.headers}
-                ..remove('age')
-                ..remove('date')),
-              ...response.headers,
-              if (!old.persist) 'set-cookie': '',
-            }, representation);
+            return _Snapshot<T>(
+              old.data,
+              old.body,
+              clock.now(),
+              cache,
+              {
+                ...({...old.headers}
+                  ..remove('age')
+                  ..remove('date')),
+                ...response.headers,
+                if (!old.persist) 'set-cookie': '',
+              },
+              representation,
+              knownBytes: old.bytes,
+            );
           }
           final data = _decode(response.body, decode);
           return _Snapshot<T>(
@@ -421,9 +438,12 @@ final class DataX {
     RequestPolicy? policy,
   ) async {
     if (_closed || cancel?.isCancelled == true) return Err<T>(_cancelled);
-    final targets = {for (final q in invalidates) q._key: q};
-    if (targets.values.any((q) => q._owner != this)) {
-      throw ArgumentError('Invalidation must target this session.');
+    final targets = <_Key, Query<Object>>{};
+    for (final q in invalidates) {
+      if (q._owner != this) {
+        throw ArgumentError('Invalidation must target this session.');
+      }
+      targets[q._key] = q;
     }
     final run = _Run(policy ?? this.policy);
     _writes.add(run);
@@ -443,12 +463,13 @@ final class DataX {
       if (response.status == 202) {
         return Pending<T>(requestId: response.requestId);
       }
-      final value = _decode(response.body, decode);
+      // A final 2xx can change server state even if the response schema changed.
       for (final q in targets.values) {
         // The submitting widget may have been removed while the POST ran.
         // Other handles for the same key still need invalidation.
         if (!_closed) q._obtain().invalidate();
       }
+      final value = _decode(response.body, decode);
       onEvent?.call(DataEvent.saved);
       return Ok(value);
     } on Failure catch (error) {
@@ -480,6 +501,10 @@ final class DataX {
     }
   }
 
+  void _removeIdle(_Key key) {
+    _idleBytes -= _idle.remove(key)?.bytes ?? 0;
+  }
+
   void _retain(_Entry<Object> entry) {
     if (_closed || _entries[entry.key] != entry) return;
     if (!entry.reusable || entry.cache.retention <= Duration.zero) {
@@ -487,9 +512,9 @@ final class DataX {
       return;
     }
     _idle[entry.key] = entry;
+    _idleBytes += entry.bytes;
     entry.eviction = Timer(entry.cache.retention, () => _evict(entry));
-    while (_idle.length > maxIdleEntries ||
-        _idle.values.fold(0, (int n, e) => n + e.bytes) > maxIdleBytes) {
+    while (_idle.length > maxIdleEntries || _idleBytes > maxIdleBytes) {
       _evict(_idle.values.first);
     }
   }
@@ -497,7 +522,7 @@ final class DataX {
   void _evict(_Entry<Object> entry) {
     if (_entries[entry.key] != entry) return;
     _entries.remove(entry.key);
-    _idle.remove(entry.key);
+    _removeIdle(entry.key);
     entry.close();
   }
 

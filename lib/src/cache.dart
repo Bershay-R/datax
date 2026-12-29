@@ -89,12 +89,13 @@ final class _Snapshot<T extends Object> {
     this.saved,
     this.policy,
     Map<String, String> incoming,
-    Map<String, String> representation,
-  ) : headers = {
-        for (final h in incoming.entries)
-          if (_cacheHeaders.contains(h.key)) h.key: h.value,
-      },
-      bytes = utf8.encode(body).length {
+    Map<String, String> representation, {
+    int? knownBytes,
+  }) : headers = {
+         for (final h in incoming.entries)
+           if (_cacheHeaders.contains(h.key)) h.key: h.value,
+       },
+       bytes = knownBytes ?? utf8.encode(body).length {
     final directives = (headers['cache-control'] ?? '')
         .toLowerCase()
         .split(',')
@@ -218,6 +219,9 @@ final class _Snapshot<T extends Object> {
           return snapshot;
         }
       }
+    } on TypeError {
+      // A decoder from a newer app may reject the old stored JSON shape.
+      return null;
     } on FormatException {
       return null;
     } on Failure {

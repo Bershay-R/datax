@@ -119,14 +119,14 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.2"
   datax_storage:
     dependency: "direct main"
     description:
       path: "../packages/datax_storage"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.1"
   dbus:
     dependency: transitive
     description:

@@ -245,7 +245,7 @@ final class _Entry<T extends Object> extends ChangeNotifier {
 
   void _activate() {
     eviction?.cancel();
-    owner?._idle.remove(key);
+    owner?._removeIdle(key);
     if (_idle && owner != null && !fresh && _snapshot?.offline != true) {
       _state = QueryState<T>();
     }
@@ -469,9 +469,9 @@ final class _Entry<T extends Object> extends ChangeNotifier {
     if (observed) {
       start();
     } else {
+      owner?._evict(this);
       _snapshot = null;
       _state = QueryState<T>();
-      owner?._evict(this);
     }
   }
 

@@ -105,7 +105,8 @@ final class SqliteCacheStore implements CacheStore {
       where: 'scope = ? AND id = ?',
       whereArgs: [scope, key],
     );
-    return rows.firstOrNull?['value'] as String?;
+    final value = rows.firstOrNull?['value'];
+    return value is String ? value : null;
   }
 
   @override
